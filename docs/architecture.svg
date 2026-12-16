@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="854" height="771" viewBox="0 0 854 771" role="img" aria-labelledby="title description">
+  <title id="title">Teacher-assistant knowledge distillation · Architecture and data flow</title>
+  <desc id="description">digits dataset full split → Teacher MLP 128-64 hidden. small labeled subset → NOKD student hard labels. Teacher MLP 128-64 hidden → BLKD student (soft targets (T=4)). Teacher MLP 128-64 hidden → Assistant MLP 32 hidden, &gt;50% smaller (step 1: soft targets). Assistant MLP 32 hidden, &gt;50% smaller → TAKD student (step 2: soft targets). small labeled subset → BLKD student. small labeled subset → Assistant MLP 32 hidden, &gt;50% smaller. small labeled subset → TAKD student. NOKD student hard labels → held-out test accuracy same architecture, same data, only the targets differ. BLKD student → held-out test accuracy same architecture, same data, only the targets differ. TAKD student → held-out test accuracy same architecture, same data, only the targets differ.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-bars" class="glyph"><path d="M7 5v36h36M15 32v-9m11 9V9m11 23V17" stroke-width="4"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-target" class="glyph"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="4" fill="currentColor"/></g>
+  </defs>
+  <rect x="1" y="1" width="852" height="769" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M570,76.3 C570,86.53 570,97.81 570,108.69" class="edge-bg"/><path d="M570,76.3 C570,86.53 570,97.81 570,108.69" class="edge"/><polygon class="arrow" points="573.61,108.4 570,118.7 566.4,108.4"/></g>
+    <g class="gray"><path d="M227.64,195.43 C218.12,203.46 208.69,212.49 201,222.01 164.86,266.74 136.76,326.64 119.67,368.6" class="edge-bg"/><path d="M227.64,195.43 C218.12,203.46 208.69,212.49 201,222.01 164.86,266.74 136.76,326.64 119.67,368.6" class="edge"/><polygon class="arrow" points="123.02,369.93 115.86,378.17 116.32,367.27"/></g>
+    <g class="gray"><path d="M595.6,199.45 C611.07,222.09 630.9,251.1 647.22,274.98" class="edge-bg"/><path d="M595.6,199.45 C611.07,222.09 630.9,251.1 647.22,274.98" class="edge"/><polygon class="arrow" points="650.1,272.81 652.94,283.35 644.15,276.88"/></g>
+    <g class="gray"><path d="M469.24,193.75 C456.03,201.33 443.73,210.63 434,222.01 422.74,235.18 416.3,252.71 412.63,269.31" class="edge-bg"/><path d="M469.24,193.75 C456.03,201.33 443.73,210.63 434,222.01 422.74,235.18 416.3,252.71 412.63,269.31" class="edge"/><polygon class="arrow" points="416.25,269.54 410.86,279.03 409.16,268.25"/></g>
+    <g class="gray"><path d="M391.61,359.49 C378.05,390.47 358.74,434.6 344.23,467.78" class="edge-bg"/><path d="M391.61,359.49 C378.05,390.47 358.74,434.6 344.23,467.78" class="edge"/><polygon class="arrow" points="347.54,469.2 340.11,477.2 340.94,466.31"/></g>
+    <g class="gray"><path d="M315.88,195.31 C347.55,220.45 389.26,251.95 409,260.01 471.36,285.47 495.75,268.62 568.13,283.49" class="edge-bg"/><path d="M315.88,195.31 C347.55,220.45 389.26,251.95 409,260.01 471.36,285.47 495.75,268.62 568.13,283.49" class="edge"/><polygon class="arrow" points="568.6,279.9 577.87,285.66 567.03,286.93"/></g>
+    <g class="gray"><path d="M296.98,195.32 C310.36,214.81 328.25,239.53 346,260.01 349.6,264.16 353.43,268.35 357.37,272.48" class="edge-bg"/><path d="M296.98,195.32 C310.36,214.81 328.25,239.53 346,260.01 349.6,264.16 353.43,268.35 357.37,272.48" class="edge"/><polygon class="arrow" points="359.88,269.9 364.52,279.78 354.73,274.94"/></g>
+    <g class="gray"><path d="M263.09,195.46 C250.71,234.93 234.86,302.35 248,359.01 257.07,398.1 277.44,438.69 294.81,468.53" class="edge-bg"/><path d="M263.09,195.46 C250.71,234.93 234.86,302.35 248,359.01 257.07,398.1 277.44,438.69 294.81,468.53" class="edge"/><polygon class="arrow" points="297.82,466.55 300.01,477.24 291.63,470.25"/></g>
+    <g class="gray"><path d="M132.3,458.45 C154.32,484.37 184.79,519.41 213,549.01 224.58,561.17 237.16,573.79 249.54,585.92" class="edge-bg"/><path d="M132.3,458.45 C154.32,484.37 184.79,519.41 213,549.01 224.58,561.17 237.16,573.79 249.54,585.92" class="edge"/><polygon class="arrow" points="251.72,583.02 256.58,592.78 246.69,588.18"/></g>
+    <g class="gray"><path d="M651.78,355.5 C628.96,383.89 594.39,425.11 561,458.02 514.88,503.48 459.52,550.12 413.9,586.7" class="edge-bg"/><path d="M651.78,355.5 C628.96,383.89 594.39,425.11 561,458.02 514.88,503.48 459.52,550.12 413.9,586.7" class="edge"/><polygon class="arrow" points="416.21,589.48 405.91,593.09 411.71,583.84"/></g>
+    <g class="gray"><path d="M324,549.19 C324,559.08 324,570.34 324,581.75" class="edge-bg"/><path d="M324,549.19 C324,559.08 324,570.34 324,581.75" class="edge"/><polygon class="arrow" points="327.61,581.42 324,591.72 320.4,581.42"/></g>
+    <g class="ink"><rect class="node" x="473.5" y="0.01" width="193" height="76" rx="14"/><circle class="well" cx="504.5" cy="38.01" r="20"/><use xlink:href="#i-db" transform="translate(491.3,24.81) scale(.55)"/><text x="591" y="32.51" class="main">digits dataset</text><text x="591" y="55.51" class="sub">full split</text></g>
+    <g class="violet"><rect class="node" x="469.5" y="123.01" width="201" height="76" rx="14"/><circle class="well" cx="500.5" cy="161.01" r="20"/><use xlink:href="#i-chip" transform="translate(487.3,147.81) scale(.55)"/><text x="591" y="155.51" class="main">Teacher MLP</text><text x="591" y="178.51" class="sub">128-64 hidden</text></g>
+    <g class="ink"><rect class="node" x="149" y="127.01" width="252" height="68" rx="14"/><circle class="well" cx="180" cy="161.01" r="20"/><use xlink:href="#i-db" transform="translate(166.8,147.81) scale(.55)"/><text x="296" y="167.01" class="main">small labeled subset</text></g>
+    <g class="violet"><rect class="node" x="0" y="382.01" width="202" height="76" rx="14"/><circle class="well" cx="31" cy="420.01" r="20"/><use xlink:href="#i-target" transform="translate(17.8,406.81) scale(.55)"/><text x="122" y="414.51" class="main">NOKD student</text><text x="122" y="437.51" class="sub">hard labels</text></g>
+    <g class="violet"><rect class="node" x="581" y="287.01" width="194" height="68" rx="14"/><circle class="well" cx="612" cy="321.01" r="20"/><use xlink:href="#i-chip" transform="translate(598.8,307.81) scale(.55)"/><text x="699" y="327.01" class="main">BLKD student</text></g>
+    <g class="violet"><rect class="node" x="262" y="283.01" width="292" height="76" rx="14"/><circle class="well" cx="293" cy="321.01" r="20"/><use xlink:href="#i-chip" transform="translate(279.8,307.81) scale(.55)"/><text x="429" y="315.51" class="main">Assistant MLP</text><text x="429" y="338.51" class="sub">32 hidden, &gt;50% smaller</text></g>
+    <g class="violet"><rect class="node" x="226" y="481.01" width="196" height="68" rx="14"/><circle class="well" cx="257" cy="515.01" r="20"/><use xlink:href="#i-chip" transform="translate(243.8,501.81) scale(.55)"/><text x="345" y="521.01" class="main">TAKD student</text></g>
+    <g class="ink"><rect class="node" x="181" y="596.01" width="286" height="122" rx="14"/><circle class="well" cx="212" cy="657.01" r="20"/><use xlink:href="#i-bars" transform="translate(198.8,643.81) scale(.55)"/><text x="345" y="628.51" class="main">held-out test accuracy</text><text x="345" y="651.51" class="sub">same architecture, same</text><text x="345" y="674.51" class="sub">data,</text><text x="345" y="697.51" class="sub">only the targets differ</text></g>
+    <g class="gray"><rect class="pill" x="640.85" y="226.01" width="157" height="30" rx="10"/><text x="719.35" y="246.61" class="badge">soft targets (T=4)</text></g>
+    <g class="gray"><rect class="pill" x="438" y="226.01" width="163" height="30" rx="10"/><text x="519.5" y="246.61" class="badge">step 1: soft targets</text></g>
+    <g class="gray"><rect class="pill" x="384.83" y="405.01" width="166" height="30" rx="10"/><text x="467.83" y="425.61" class="badge">step 2: soft targets</text></g>
+  </g>
+</svg>

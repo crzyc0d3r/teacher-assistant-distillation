@@ -1,12 +1,6 @@
-# teacher-assistant-distillation
+# Teacher-assistant knowledge distillation
 
-Knowledge distillation compresses a model after training: a small **student**
-learns to mimic a large **teacher** by training on the teacher's temperature-
-softened output distribution instead of hard labels alone. But KD has a known
-failure mode: **it only transfers well within a limited teacher/student size
-gap**. Fix the student and grow the teacher, and the student's accuracy first
-improves, then degrades; fix the teacher and shrink the student, and the KD gain
-over plain training also rises and then collapses.
+A student model can learn from a teacher’s softened output distribution alongside the training labels. A large gap in capacity can make direct distillation less effective. This experiment tests whether an intermediate model improves the student’s accuracy.
 
 **Teacher-assistant KD (TAKD)** bridges large gaps in two smaller steps:
 
@@ -30,28 +24,17 @@ al., 2019)](https://arxiv.org/abs/1902.03393).
 
 | Path | Responsibility |
 |---|---|
-| `takd/mlp.py` | NumPy MLP (ReLU, softmax, SGD + momentum). One training path handles both plain CE and the KD loss: gradient at the logits is `alpha*(p - y) + (1-alpha)*T*(p_T - q_T)`. |
-| `takd/distill.py` | `soften` (temperature-scaled teacher probabilities), `train_with_kd(student, teacher, ...)`, and `train_with_takd(student, assistant, teacher, ...)` — the two-step recipe. |
-| `takd/data.py` | Digits dataset, standardization, deterministic split, and the small labeled subset the students train on (limited-data regime, where soft targets matter most). |
-| `takd/experiments.py` | `run_comparison` (NOKD/BLKD/TAKD with parameter counts) and `size_gap_sweep` (fixed student, growing teacher — why TAKD exists). |
-| `examples/run_comparison.py` | Prints the three-recipe comparison table. |
-| `examples/size_gap_sweep.py` | Prints the capacity-gap sweep. |
+| [`takd/mlp.py`](takd/mlp.py) | NumPy MLP (ReLU, softmax, SGD + momentum). One training path handles both plain CE and the KD loss: gradient at the logits is $`\alpha(p-y)+(1-\alpha)T(p_T-q_T)`$. |
+| [`takd/distill.py`](takd/distill.py) | `soften` (temperature-scaled teacher probabilities), `train_with_kd(student, teacher, ...)`, and `train_with_takd(student, assistant, teacher, ...)` — the two-step recipe. |
+| [`takd/data.py`](takd/data.py) | Digits dataset, standardization, deterministic split, and the small labeled subset the students train on (limited-data regime, where soft targets matter most). |
+| [`takd/experiments.py`](takd/experiments.py) | `run_comparison` (NOKD/BLKD/TAKD with parameter counts) and `size_gap_sweep` (fixed student, growing teacher — why TAKD exists). |
+| [`examples/run_comparison.py`](examples/run_comparison.py) | Prints the three-recipe comparison table. |
+| [`examples/size_gap_sweep.py`](examples/size_gap_sweep.py) | Prints the capacity-gap sweep. |
 | `tests/` | Gradient correctness (KD term vanishes at `alpha=1`), softening behavior, learning sanity checks, and the TAKD-beats-NOKD claim for the pinned config. |
 
 ## How the pieces fit
 
-```mermaid
-flowchart LR
-    D[(digits dataset<br/>full split)] --> TE[Teacher MLP<br/>128-64 hidden]
-    D2[(small labeled subset)] --> N[NOKD student<br/>hard labels]
-    TE -- "soft targets (T=4)" --> B[BLKD student]
-    TE -- "step 1: soft targets" --> A[Assistant MLP<br/>32 hidden, >50% smaller]
-    A -- "step 2: soft targets" --> S[TAKD student]
-    D2 --> B
-    D2 --> A
-    D2 --> S
-    N & B & S --> E[held-out test accuracy<br/>same architecture, same data,<br/>only the targets differ]
-```
+![Teacher-assistant knowledge distillation · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 
@@ -75,5 +58,5 @@ past a point, a bigger teacher stops helping the same small student.
 
 ## Notes
 
-- The KD loss follows Hinton et al.: `L = alpha*CE(y, p) + (1-alpha)*T²*KL(q_T ‖ p_T)`,
+- The KD loss follows Hinton et al.: $`L=\alpha\,\mathrm{CE}(y,p)+(1-\alpha)T^2\,\mathrm{KL}(q_T\Vert p_T)`$,
   implemented direc
